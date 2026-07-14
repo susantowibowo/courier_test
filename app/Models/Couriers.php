@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+
+class Couriers extends Model
+{
+    use HasFactory;
+    protected $table = 'couriers';
+
+    public function checkData($select, $where)
+    {
+        $affected = DB::table($this->table)
+            ->select($select)
+            ->where($where)
+            ->get()->first();
+        return $affected;
+    }
+
+    public function storeData($mode, $id, $data)
+    {
+        $created = [
+			'created_at' => date('Y-m-d H:i:s')
+		];
+        $updated = [
+			'updated_at' => date('Y-m-d H:i:s')
+		];
+        if ($mode == 'add') {
+			//$id_debitur = DB::table('data_debitur')->insertGetId([]);
+            //$save = DB::table($this->table)->insert(array_merge($data, $created));
+			$save = DB::table($this->table)->insertGetId(array_merge($data, $created));
+            return $save;
+        } else if ($mode == 'edit') {
+            try {
+                $save = DB::table($this->table)->where('id', $id)->update(array_merge($data, $updated));
+                return $save;
+            } catch (\Illuminate\Database\QueryException $ex) {
+                if($ex->getCode() === '23000') {
+                    return false;
+                }
+            }
+        } else {
+            return false;
+        }
+    }
+
+    public function deleteData($id)
+    {
+        try {
+            $delete = DB::table($this->table)->where('id', $id)->delete();
+            if ($delete) {
+                return true;
+            } else {
+                return false;
+            }
+        } catch (\Illuminate\Database\QueryException $ex) {
+            if($ex->getCode() === '23000') {
+                return false;
+            }
+        }
+    }
+}
